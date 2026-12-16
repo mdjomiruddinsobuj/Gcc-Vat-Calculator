@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GCC VAT Calculator</title>
+  <meta name="claude:search" content="A VAT calculator for the six Gulf Cooperation Council states and any custom rate. Pick a country or a custom rate, choose add or remove VAT, enter an amount and see net, VAT and gross in the local currency, with a breakdown bar, a comparison across all GCC rates and recent calculations. Green and white layout with a dark mode, a top menu linking to About, Contact and Privacy Policy pages, and a cookie notice, built with Tailwind CSS. Also called a sales tax or tax inclusive price calculator.">
+  <meta name="description" content="Add or remove VAT for UAE, Saudi Arabia, Bahrain, Oman, Qatar and Kuwait, or any custom rate, in local currencies.">
+  <link href="./output.css" rel="stylesheet">
+</head>
+<body class="flex min-h-screen flex-col bg-slate-100 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
+
+  <!-- Top menu -->
+  <nav class="relative bg-emerald-900 text-white dark:bg-emerald-950" aria-label="Main">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      <a href="index.html" class="flex items-center gap-2 font-bold">
+        <span class="grid size-8 place-items-center rounded-lg bg-white/15 text-sm font-black" aria-hidden="true">%</span>
+        <span>GCC VAT</span>
+      </a>
+      <div class="hidden items-center gap-1 md:flex">
+          <a href="index.html" class="rounded-lg px-3 py-2 text-sm font-semibold bg-white/15 text-white" aria-current="page">Calculator</a>
+          <a href="about.html" class="rounded-lg px-3 py-2 text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white">About</a>
+          <a href="contact.html" class="rounded-lg px-3 py-2 text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white">Contact</a>
+          <a href="privacy.html" class="rounded-lg px-3 py-2 text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white">Privacy Policy</a>
+      </div>
+      <details class="group md:hidden">
+        <summary class="grid size-11 cursor-pointer list-none place-items-center rounded-lg hover:bg-white/10 [&::-webkit-details-marker]:hidden" aria-label="Open menu">
+          <svg class="size-6 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg class="hidden size-6 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </summary>
+        <div class="absolute inset-x-0 z-40 mt-3 border-t border-white/10 bg-emerald-900 px-4 pb-4 pt-2 shadow-xl dark:bg-emerald-950">
+            <a href="index.html" class="block rounded-lg px-3 py-3 text-base font-semibold bg-white/15 text-white" aria-current="page">Calculator</a>
+            <a href="about.html" class="block rounded-lg px-3 py-3 text-base font-semibold text-emerald-50 hover:bg-white/10">About</a>
+            <a href="contact.html" class="block rounded-lg px-3 py-3 text-base font-semibold text-emerald-50 hover:bg-white/10">Contact</a>
+            <a href="privacy.html" class="block rounded-lg px-3 py-3 text-base font-semibold text-emerald-50 hover:bg-white/10">Privacy Policy</a>
+        </div>
+      </details>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <header class="bg-emerald-800 text-white dark:bg-emerald-950">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-4 pt-8 pb-16 sm:pt-10">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">GCC VAT Calculator</h1>
+        <p class="mt-3 max-w-xl text-emerald-100">Add VAT to a price or take it out, for any Gulf state or your own rate. Results update as you type.</p>
+      </div>
+      <p class="rounded-full bg-white/10 px-3 py-1 text-xs text-emerald-100">Rates checked December 2026</p>
+    </div>
+  </header>
+
+  <main class="mx-auto -mt-10 w-full max-w-6xl flex-1 px-4 pb-16">
+    <div class="grid gap-6 lg:grid-cols-12">
+
+      <!-- Inputs -->
+      <section class="rounded-2xl bg-white p-5 shadow-xl ring-1 ring-slate-200 sm:p-6 lg:col-span-7 dark:bg-slate-900 dark:ring-slate-800" aria-label="Calculator inputs">
+
+        <!-- Step 1: mode -->
+        <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <span class="grid size-6 place-items-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">1</span>
+          What do you want to do?
+        </h2>
+        <div id="modes" role="radiogroup" aria-label="Mode" class="mt-3 grid grid-cols-2 gap-3">
+          <button type="button" role="radio" data-mode="add" class="mode-btn rounded-xl p-3 sm:p-4 text-left ring-2 transition focus-visible:outline-none focus-visible:ring-emerald-500">
+            <span class="flex items-center gap-2 text-sm font-bold sm:text-base"><span class="mode-icon grid size-7 place-items-center rounded-lg text-lg leading-none">+</span>Add VAT</span>
+            <span class="mode-sub mt-1 block text-xs">My price does not include VAT yet</span>
+          </button>
+          <button type="button" role="radio" data-mode="remove" class="mode-btn rounded-xl p-3 sm:p-4 text-left ring-2 transition focus-visible:outline-none focus-visible:ring-emerald-500">
+            <span class="flex items-center gap-2 text-sm font-bold sm:text-base"><span class="mode-icon grid size-7 place-items-center rounded-lg text-lg leading-none">−</span>Remove VAT</span>
+            <span class="mode-sub mt-1 block text-xs">My price already includes VAT</span>
+          </button>
+        </div>
+
+        <!-- Step 2: country or custom -->
+        <h2 class="mt-7 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <span class="grid size-6 place-items-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">2</span>
+          Country or custom rate
+        </h2>
+        <div id="countries" role="radiogroup" aria-label="Country" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+
+        <!-- Custom: currency only -->
+        <div id="custom-panel" class="mt-4 hidden">
+          <label class="block max-w-xs">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Currency for custom rate</span>
+            <select id="custom-currency" class="mt-1.5 w-full rounded-lg bg-white px-3 py-2.5 text-base ring-1 ring-slate-300 outline-none focus:ring-2 focus:ring-emerald-600 dark:bg-slate-900 dark:ring-slate-600"></select>
+          </label>
+        </div>
+
+        <div id="no-vat" class="mt-4 hidden rounded-xl p-4 text-sm text-amber-900 ring-1 ring-amber-300 dark:text-amber-200 dark:ring-amber-800"></div>
+
+        <!-- Step 3: amount and rate -->
+        <h2 class="mt-7 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <span class="grid size-6 place-items-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">3</span>
+          Amount and VAT rate
+        </h2>
+        <div class="mt-3 grid gap-4 sm:grid-cols-5">
+          <div class="sm:col-span-3">
+            <label for="amount" id="amount-label" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Price before VAT</label>
+            <div class="mt-1.5 flex rounded-xl bg-white ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-emerald-600 dark:bg-slate-950 dark:ring-slate-700">
+              <span id="currency-tag" class="flex min-w-16 items-center justify-center border-r border-slate-300 px-3 text-sm font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">AED</span>
+              <input id="amount" type="number" inputmode="decimal" min="0" step="any" value="100" placeholder="100" class="w-full bg-transparent px-4 py-3 text-2xl font-semibold tabular-nums outline-none">
+              <button id="clear" type="button" aria-label="Clear amount" class="px-4 text-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">×</button>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1.5" id="amount-presets"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="rate" class="text-xs font-semibold text-slate-600 dark:text-slate-400">VAT rate</label>
+            <div class="mt-1.5 flex rounded-xl bg-white ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-emerald-600 dark:bg-slate-950 dark:ring-slate-700">
+              <input id="rate" type="number" inputmode="decimal" min="0" max="100" step="any" class="w-full bg-transparent px-4 py-3 text-2xl font-semibold tabular-nums outline-none">
+              <span class="flex items-center px-4 text-lg font-bold text-slate-500">%</span>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1" id="rate-presets"></div>
+          </div>
+        </div>
+        <p id="rate-note" class="mt-3 text-xs text-slate-500 dark:text-slate-400"></p>
+        <p id="error" class="mt-2 hidden text-sm text-rose-600 dark:text-rose-400" role="alert"></p>
+      </section>
+
+      <!-- Result -->
+      <section class="flex flex-col gap-6 lg:col-span-5" aria-label="Result">
+        <div class="rounded-2xl bg-emerald-900 p-6 text-white shadow-xl dark:bg-emerald-900/70 dark:ring-1 dark:ring-emerald-800" aria-live="polite">
+          <p id="answer-label" class="text-sm font-medium text-emerald-200">Price including VAT</p>
+          <p id="answer" class="mt-1 text-4xl font-bold tracking-tight tabular-nums break-words sm:text-5xl">0.00</p>
+          <p id="answer-cur" class="text-sm font-semibold text-emerald-200">AED</p>
+
+          <div class="mt-6 flex h-3 overflow-hidden rounded-full bg-emerald-950/60" aria-hidden="true">
+            <div id="bar-net" class="bg-white transition-all duration-300 motion-reduce:transition-none" style="width:100%"></div>
+            <div id="bar-vat" class="bg-amber-400 transition-all duration-300 motion-reduce:transition-none" style="width:0%"></div>
+          </div>
+          <dl class="mt-4 grid grid-cols-3 gap-3 text-sm">
+            <div>
+              <dt class="flex items-center gap-1.5 text-emerald-200"><span class="size-2 rounded-full bg-white"></span>Net</dt>
+              <dd id="out-net" class="mt-0.5 font-semibold tabular-nums">0</dd>
+            </div>
+            <div>
+              <dt class="flex items-center gap-1.5 text-emerald-200"><span class="size-2 rounded-full bg-amber-400"></span>VAT <span id="out-rate"></span></dt>
+              <dd id="out-vat" class="mt-0.5 font-semibold tabular-nums text-amber-300">0</dd>
+            </div>
+            <div>
+              <dt class="text-emerald-200">Gross</dt>
+              <dd id="out-gross" class="mt-0.5 font-semibold tabular-nums">0</dd>
+            </div>
+          </dl>
+          <p id="formula" class="mt-4 rounded-lg bg-emerald-950/40 px-3 py-2 font-mono text-xs text-emerald-100 break-words"></p>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <button id="copy" type="button" class="rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Copy result</button>
+            <button id="reuse" type="button" class="rounded-lg bg-emerald-800 px-3 py-2.5 text-sm font-semibold text-white ring-1 ring-emerald-600 hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Use as new amount</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Recent calculations</h2>
+            <button id="clear-history" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Clear</button>
+          </div>
+          <ul id="history" class="mt-3 space-y-1.5 text-sm"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Comparison -->
+    <section class="mt-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-800" aria-labelledby="cmp-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="cmp-title" class="text-lg font-bold">Same amount across the GCC</h2>
+        <p id="cmp-sub" class="text-sm text-slate-500 dark:text-slate-400"></p>
+      </div>
+      <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" id="compare"></div>
+      <p class="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Qatar and Kuwait signed the GCC VAT Framework Agreement but have not introduced VAT, so no VAT applies there today. Use a custom rate to model a future rate.</p>
+    </section>
+
+    <!-- Notes -->
+    <section class="mt-6 grid gap-6 text-sm leading-relaxed text-slate-600 md:grid-cols-2 dark:text-slate-400">
+      <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <h2 class="font-bold text-slate-800 dark:text-slate-100">How it works</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5">
+          <li><strong>Add VAT:</strong> gross = net × (1 + rate ÷ 100)</li>
+          <li><strong>Remove VAT:</strong> net = gross ÷ (1 + rate ÷ 100), VAT = gross − net</li>
+          <li>Results round to the currency's minor unit: 2 decimals for AED, SAR and QAR, 3 for BHD, OMR and KWD.</li>
+        </ul>
+      </div>
+      <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <h2 class="font-bold text-slate-800 dark:text-slate-100">Good to know</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5">
+          <li>Rates are standard rates. Zero-rated and exempt supplies (some food, health, education, exports) differ by country.</li>
+          <li>Keyboard: <kbd class="rounded bg-slate-100 px-1 dark:bg-slate-800">A</kbd> add, <kbd class="rounded bg-slate-100 px-1 dark:bg-slate-800">R</kbd> remove, <kbd class="rounded bg-slate-100 px-1 dark:bg-slate-800">1</kbd> to <kbd class="rounded bg-slate-100 px-1 dark:bg-slate-800">7</kbd> pick a country or Custom (when not typing).</li>
+          <li>This tool gives estimates, not tax advice.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:text-slate-400">
+      <p>GCC VAT Calculator · Estimates only, not tax advice.</p>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        <a href="about.html" class="hover:text-emerald-700 dark:hover:text-emerald-300">About</a>
+        <a href="contact.html" class="hover:text-emerald-700 dark:hover:text-emerald-300">Contact</a>
+        <a href="privacy.html" class="hover:text-emerald-700 dark:hover:text-emerald-300">Privacy Policy</a>
+        <button type="button" data-cookie-open class="hover:text-emerald-700 dark:hover:text-emerald-300">Cookie settings</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cookie pop-up -->
+  <div id="cookie" role="dialog" aria-live="polite" aria-label="Cookie notice" class="fixed inset-x-3 bottom-3 z-50 hidden sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-sm">
+    <div class="rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+      <p class="font-bold text-slate-900 dark:text-white">We use cookies</p>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">This site only stores your calculator settings in your browser so they are there next time. No tracking or ads. <a href="privacy.html#cookies" class="font-semibold text-emerald-700 underline dark:text-emerald-300">Read more</a></p>
+      <div class="mt-4 flex gap-2">
+        <button type="button" data-cookie-ok class="flex-1 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Accept</button>
+        <button type="button" data-cookie-ok class="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-200 dark:ring-slate-600 dark:hover:bg-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  {
+    const box = document.getElementById("cookie");
+    let seen = false;
+    try { seen = localStorage.getItem("gcc-vat-cookie-ok") === "1"; } catch {}
+    if (!seen) box.classList.remove("hidden");
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-cookie-ok]")) {
+        box.classList.add("hidden");
+        try { localStorage.setItem("gcc-vat-cookie-ok", "1"); } catch {}
+      }
+      if (e.target.closest("[data-cookie-open]")) box.classList.remove("hidden");
+    });
+  }
+  </script>
+
+  <script>
+  {
+    const COUNTRIES = [
+      { code: "AE", name: "United Arab Emirates", short: "UAE", flag: "🇦🇪", rate: 5, currency: "AED", since: "Since 1 Jan 2018" },
+      { code: "SA", name: "Saudi Arabia", short: "Saudi Arabia", flag: "🇸🇦", rate: 15, currency: "SAR", since: "15% since 1 Jul 2020" },
+      { code: "BH", name: "Bahrain", short: "Bahrain", flag: "🇧🇭", rate: 10, currency: "BHD", since: "10% since 1 Jan 2022" },
+      { code: "OM", name: "Oman", short: "Oman", flag: "🇴🇲", rate: 5, currency: "OMR", since: "Since 16 Apr 2021" },
+      { code: "QA", name: "Qatar", short: "Qatar", flag: "🇶🇦", rate: 0, currency: "QAR", since: "No VAT yet", noVat: true },
+      { code: "KW", name: "Kuwait", short: "Kuwait", flag: "🇰🇼", rate: 0, currency: "KWD", since: "No VAT yet", noVat: true },
+    ];
+    const DECIMALS = { AED: 2, SAR: 2, QAR: 2, BHD: 3, OMR: 3, KWD: 3, USD: 2, EUR: 2, GBP: 2 };
+    const RATE_PRESETS = [20, 15, 10, 5, 0];
+    const AMOUNT_PRESETS = [100, 500, 1000, 5000, 10000];
+    const KEY = "gcc-vat-calc-v1";
+
+    const $ = (id) => document.getElementById(id);
+    const amountEl = $("amount"), rateEl = $("rate"), customCurEl = $("custom-currency");
+
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+    const state = {
+      code: saved.code || "AE",
+      mode: saved.mode === "remove" ? "remove" : "add",
+      amount: parseFloat(saved.amount) >= 0 ? String(saved.amount) : "100",
+      rate: saved.rate ?? saved.customRate ?? null,
+      customCurrency: saved.customCurrency || "AED",
+      history: Array.isArray(saved.history) ? saved.history.slice(0, 6) : [],
+    };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function current() {
+      if (state.code === "CUSTOM") {
+        const cur = state.customCurrency;
+        return { code: "CUSTOM", name: "Custom rate", short: "Custom", flag: "✎", rate: rateNow(), currency: cur, decimals: DECIMALS[cur] ?? 2 };
+      }
+      const c = COUNTRIES.find((k) => k.code === state.code) || COUNTRIES[0];
+      return { ...c, standard: c.rate, rate: rateNow(), decimals: DECIMALS[c.currency] };
+    }
+    function rateNow() { return Math.min(100, Math.max(0, parseFloat(state.rate) || 0)); }
+
+    const num = (v, d) => new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+    const money = (v, c) => num(v, c.decimals) + " " + c.currency;
+    const factor = (rate) => String(+(1 + rate / 100).toFixed(6));
+
+    function compute(amount, rate, mode, d) {
+      const f = 10 ** d;
+      const round = (x) => Math.round((x + Number.EPSILON) * f) / f;
+      if (mode === "add") {
+        const net = round(amount), vat = round(net * rate / 100);
+        return { net, vat, gross: round(net + vat) };
+      }
+      const gross = round(amount), net = round(gross / (1 + rate / 100));
+      return { net, vat: round(gross - net), gross };
+    }
+
+    function renderModes() {
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        const on = b.dataset.mode === state.mode;
+        b.setAttribute("aria-checked", on);
+        b.tabIndex = on ? 0 : -1;
+        const onC = ["bg-emerald-50", "ring-emerald-600", "dark:bg-emerald-950"];
+        const offC = ["bg-white", "ring-slate-200", "hover:ring-slate-300", "dark:bg-slate-900", "dark:ring-slate-700"];
+        onC.forEach((k) => b.classList.toggle(k, on));
+        offC.forEach((k) => b.classList.toggle(k, !on));
+        b.querySelector(".mode-icon").className = "mode-icon grid size-7 place-items-center rounded-lg text-lg leading-none " +
+          (on ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400");
+        b.querySelector(".mode-sub").className = "mode-sub mt-1 block text-xs " + (on ? "text-emerald-800 dark:text-emerald-300" : "text-slate-500 dark:text-slate-400");
+      });
+      $("amount-label").textContent = state.mode === "add" ? "Price before VAT" : "Price including VAT";
+      $("answer-label").textContent = state.mode === "add" ? "Price including VAT" : "Price before VAT";
+    }
+
+    function renderCountries() {
+      const items = [...COUNTRIES, { code: "CUSTOM", short: "Custom", flag: "✎" }];
+      $("countries").innerHTML = items.map((c, i) => {
+        const on = c.code === state.code;
+        const sub = c.code === "CUSTOM"
+          ? `${esc(rateNow())}% · ${esc(state.customCurrency)}`
+          : (c.noVat ? "No VAT" : c.rate + "%") + " · " + c.currency;
+        const look = on
+          ? "bg-emerald-700 text-white ring-1 ring-emerald-700 shadow-md"
+          : c.code === "CUSTOM"
+            ? "border-2 border-dashed border-slate-300 hover:border-emerald-500 dark:border-slate-600"
+            : "bg-white ring-1 ring-slate-200 hover:ring-emerald-400 dark:bg-slate-900 dark:ring-slate-700 dark:hover:ring-emerald-600";
+        return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-code="${c.code}" title="Shortcut: ${i + 1}"
+          class="flex flex-col items-start rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${look}">
+          <span class="text-sm font-semibold">${c.flag} ${c.short}</span>
+          <span class="text-xs ${on ? "text-emerald-100" : "text-slate-500 dark:text-slate-400"}">${sub}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderPresets() {
+      $("rate-presets").innerHTML = RATE_PRESETS.map((r) => {
+        return `<button type="button" data-rate="${r}" aria-label="Set rate to ${r}%" class="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 ring-1 ring-slate-300 hover:text-emerald-700 hover:ring-emerald-500 dark:text-slate-300 dark:ring-slate-600 dark:hover:text-emerald-300">${r}%</button>`;
+      }).join("");
+      $("amount-presets").innerHTML = AMOUNT_PRESETS.map((a) => {
+        return `<button type="button" data-amount="${a}" class="rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600 ring-1 ring-slate-300 hover:text-emerald-700 hover:ring-emerald-500 dark:text-slate-300 dark:ring-slate-600 dark:hover:text-emerald-300">${num(a, 0)}</button>`;
+      }).join("");
+    }
+
+    function renderHistory() {
+      $("history").innerHTML = state.history.length
+        ? state.history.map((h, i) => `<li>
+            <button type="button" data-h="${i}" class="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span class="truncate"><span class="mr-1.5 inline-block rounded px-1.5 text-[11px] font-bold ${h.mode === "add" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200" : "bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200"}">${h.mode === "add" ? "+VAT" : "−VAT"}</span>${esc(h.label)} · ${esc(h.rate)}%</span>
+              <span class="shrink-0 font-semibold tabular-nums">${esc(h.result)}</span>
+            </button></li>`).join("")
+        : `<li class="px-2 py-1.5 text-slate-400">Copy a result or use it as a new amount to keep it here.</li>`;
+    }
+
+    function update() {
+      const c = current();
+      const raw = String(state.amount).trim();
+      const amount = parseFloat(raw);
+      const bad = raw !== "" && (isNaN(amount) || amount < 0);
+      $("error").classList.toggle("hidden", !bad);
+      $("error").textContent = bad ? "Enter a positive number." : "";
+      const value = bad || raw === "" ? 0 : amount;
+      const r = compute(value, c.rate, state.mode, c.decimals);
+
+      $("currency-tag").textContent = c.currency;
+      $("answer").textContent = num(state.mode === "add" ? r.gross : r.net, c.decimals);
+      $("answer-cur").textContent = c.currency + " · " + c.name;
+      $("out-net").textContent = money(r.net, c);
+      $("out-vat").textContent = money(r.vat, c);
+      $("out-gross").textContent = money(r.gross, c);
+      $("out-rate").textContent = `(${c.rate}%)`;
+      const vatPct = r.gross > 0 ? (r.vat / r.gross) * 100 : 0;
+      $("bar-net").style.width = (100 - vatPct) + "%";
+      $("bar-vat").style.width = vatPct + "%";
+      $("formula").textContent = state.mode === "add"
+        ? `${money(r.net, c)} × ${factor(c.rate)} = ${money(r.gross, c)}`
+        : `${money(r.gross, c)} ÷ ${factor(c.rate)} = ${money(r.net, c)}`;
+
+      const isCustom = c.code === "CUSTOM";
+      $("custom-panel").classList.toggle("hidden", !isCustom);
+      const action = state.mode === "add"
+        ? `Adding ${c.rate}% VAT to the price before VAT.`
+        : `Taking ${c.rate}% VAT out of a price that already includes it.`;
+      const changed = !isCustom && c.rate !== c.standard;
+      $("rate-note").innerHTML = esc(action) + (changed
+        ? ` The standard rate for ${esc(c.name)} is ${c.standard}%. <button type="button" id="reset-rate" class="font-semibold text-emerald-700 underline dark:text-emerald-300">Use ${c.standard}%</button>`
+        : "");
+      const showNoVat = c.noVat && c.rate === 0;
+      $("no-vat").classList.toggle("hidden", !showNoVat);
+      $("no-vat").innerHTML = showNoVat
+        ? `<strong>${c.name} has no VAT yet.</strong> It signed the GCC VAT Framework Agreement but has not passed a VAT law, so the price stays the same. Type a rate in the VAT rate box to model a future rate.`
+        : "";
+
+      const rows = COUNTRIES.map((k) => ({ ...k, decimals: DECIMALS[k.currency] }));
+      if (isCustom) rows.push(c);
+      $("cmp-sub").textContent = `${num(value, 2)} ${state.mode === "add" ? "before" : "including"} VAT, in each local currency`;
+      const maxRate = Math.max(...rows.map((k) => k.rate), 1);
+      $("compare").innerHTML = rows.map((k) => {
+        const kr = compute(value, k.rate, state.mode, k.decimals);
+        const on = k.code === c.code;
+        return `<button type="button" data-code="${k.code}" class="rounded-xl p-3 text-left ring-1 transition ${on
+          ? "bg-emerald-50 ring-emerald-500 dark:bg-emerald-950 dark:ring-emerald-700"
+          : "ring-slate-200 hover:ring-emerald-400 dark:ring-slate-700"}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold">${k.flag} ${esc(k.short)}</span>
+            <span class="text-sm font-bold ${k.noVat ? "text-amber-700 dark:text-amber-400" : ""}">${esc(k.rate)}%</span>
+          </div>
+          <div class="mt-2 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-1.5 rounded-full ${k.noVat ? "bg-amber-400" : "bg-emerald-500"}" style="width:${(k.rate / maxRate) * 100}%"></div></div>
+          <div class="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>${k.since ? esc(k.since) : "Your rate"}</span>
+            <span class="tabular-nums">VAT <strong class="text-slate-800 dark:text-slate-100">${money(kr.vat, k)}</strong></span>
+          </div>
+        </button>`;
+      }).join("");
+
+      save();
+    }
+
+    function renderAll() { renderModes(); renderCountries(); renderPresets(); update(); }
+
+    function setCountry(code, focusCustom = true) {
+      state.code = code;
+      const k = COUNTRIES.find((x) => x.code === code);
+      if (k) { state.rate = String(k.rate); rateEl.value = state.rate; }
+      renderCountries(); renderPresets(); update();
+      if (code === "CUSTOM" && focusCustom) rateEl.focus();
+    }
+    function setMode(mode) { state.mode = mode; renderModes(); update(); }
+    function setAmount(v) { state.amount = String(v); amountEl.value = state.amount; renderPresets(); update(); }
+
+    function remember() {
+      const c = current();
+      const amt = parseFloat(state.amount) || 0;
+      const r = compute(amt, c.rate, state.mode, c.decimals);
+      const entry = { code: c.code, mode: state.mode, amount: String(state.amount), rate: c.rate, currency: c.currency,
+        label: `${c.short} ${num(amt, c.decimals)}`, result: money(state.mode === "add" ? r.gross : r.net, c) };
+      state.history = [entry, ...state.history.filter((h) => !(h.code === entry.code && h.mode === entry.mode && h.amount === entry.amount && h.rate === entry.rate))].slice(0, 6);
+      renderHistory(); save();
+      return { c, r };
+    }
+
+    function flash(btn, text) {
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.textContent = text;
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => (btn.textContent = btn.dataset.label), 1500);
+    }
+
+    $("modes").addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); });
+    $("countries").addEventListener("click", (e) => { const b = e.target.closest("[data-code]"); if (b) setCountry(b.dataset.code); });
+    $("compare").addEventListener("click", (e) => { const b = e.target.closest("[data-code]"); if (b) setCountry(b.dataset.code, false); });
+
+    function arrowNav(groupId, attr, onPick) {
+      $(groupId).addEventListener("keydown", (e) => {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+        const btns = [...$(groupId).querySelectorAll(`[${attr}]`)];
+        const i = btns.indexOf(document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        const val = btns[(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1) + btns.length) % btns.length].getAttribute(attr);
+        onPick(val);
+        $(groupId).querySelector(`[${attr}="${val}"]`).focus();
+      });
+    }
+    arrowNav("modes", "data-mode", setMode);
+    arrowNav("countries", "data-code", (code) => setCountry(code, false));
+
+    amountEl.addEventListener("input", () => { state.amount = amountEl.value; renderPresets(); update(); });
+    amountEl.addEventListener("blur", () => { if (String(state.amount).trim() === "") setAmount("100"); });
+    $("clear").addEventListener("click", () => { setAmount(""); amountEl.focus(); });
+    $("amount-presets").addEventListener("click", (e) => { const b = e.target.closest("[data-amount]"); if (b) setAmount(b.dataset.amount); });
+
+    function setRate(v) { state.rate = String(v); rateEl.value = state.rate; renderCountries(); update(); }
+    rateEl.addEventListener("input", () => { state.rate = rateEl.value; renderCountries(); update(); });
+    rateEl.addEventListener("blur", () => { if (String(state.rate).trim() === "") setRate(current().standard ?? 0); });
+    $("rate-note").addEventListener("click", (e) => { if (e.target.id === "reset-rate") setRate(current().standard); });
+    customCurEl.addEventListener("change", () => { state.customCurrency = customCurEl.value; renderCountries(); update(); });
+    $("rate-presets").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-rate]"); if (!b) return;
+      setRate(b.dataset.rate);
+    });
+
+    $("copy").addEventListener("click", async () => {
+      const { c, r } = remember();
+      const text = `${c.name} (${c.rate}% VAT ${state.mode === "add" ? "added" : "removed"}): Net ${money(r.net, c)}, VAT ${money(r.vat, c)}, Gross ${money(r.gross, c)}`;
+      try { await navigator.clipboard.writeText(text); flash($("copy"), "Copied ✓"); }
+      catch { flash($("copy"), "Copy not allowed"); }
+    });
+    $("reuse").addEventListener("click", () => {
+      const { r } = remember();
+      setAmount(state.mode === "add" ? r.gross : r.net);
+      flash($("reuse"), "Amount updated");
+    });
+    $("history").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-h]"); if (!b) return;
+      const h = state.history[+b.dataset.h];
+      if (h.code === "CUSTOM" && h.currency in DECIMALS) { state.customCurrency = h.currency; customCurEl.value = h.currency; }
+      state.rate = String(h.rate); rateEl.value = state.rate;
+      state.code = h.code; state.mode = h.mode; state.amount = h.amount; amountEl.value = h.amount;
+      renderAll();
+    });
+    $("clear-history").addEventListener("click", () => { state.history = []; renderHistory(); save(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+      const k = e.key.toLowerCase();
+      if (k === "a") setMode("add");
+      else if (k === "r") setMode("remove");
+      else if (/^[1-7]$/.test(k)) setCountry([...COUNTRIES.map((c) => c.code), "CUSTOM"][+k - 1]);
+    });
+
+    customCurEl.innerHTML = Object.keys(DECIMALS).map((cur) => `<option value="${cur}">${cur}</option>`).join("");
+    if (!(state.customCurrency in DECIMALS)) state.customCurrency = "AED";
+    if (state.code !== "CUSTOM" && !COUNTRIES.some((c) => c.code === state.code)) state.code = "AE";
+    customCurEl.value = state.customCurrency;
+    if (state.rate === null || state.rate === undefined || isNaN(parseFloat(state.rate)))
+      state.rate = String((COUNTRIES.find((c) => c.code === state.code) || { rate: 5 }).rate);
+    rateEl.value = state.rate;
+    amountEl.value = state.amount;
+    renderAll();
+    renderHistory();
+  }
+  </script>
+</body>
+</html>

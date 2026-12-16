@@ -1,0 +1,8 @@
+# Tailwind standalone CLI binary
+tailwindcss
+tailwindcss-*
+*.exe
+# Build/deploy archives
+*.zip
+node_modules/
+.DS_Store

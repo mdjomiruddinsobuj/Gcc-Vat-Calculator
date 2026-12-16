@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Dark mode: follow the system, unless the page root sets data-theme */
+@custom-variant dark {
+  &:where([data-theme=dark], [data-theme=dark] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(:where([data-theme=light], [data-theme=light] *)) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+}
